@@ -70,40 +70,27 @@ module BlogPostVerification
 
     def generate_contextual_answer(prompt)
       # Simple heuristic: return relevant-sounding text based on prompt content
-      case prompt.downcase
+      answer = case prompt.downcase
       when /s3|upload|file/
-        {
-          choices: [{
-            message: {content: "To upload files to S3, you can use the aws-sdk-s3 gem with the S3Client#put_object method."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "To upload files to S3, you can use the aws-sdk-s3 gem with the S3Client#put_object method."
       when /background|job|sidekiq|good.job/
-        {
-          choices: [{
-            message: {content: "For background jobs in Ruby, Sidekiq is a popular choice that uses Redis for job queuing."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "For background jobs in Ruby, Sidekiq is a popular choice that uses Redis for job queuing."
       when /stripe|payment/
-        {
-          choices: [{
-            message: {content: "The stripe gem provides Ruby bindings for the Stripe API. You can process payments using Stripe::PaymentIntent."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "The stripe gem provides Ruby bindings for the Stripe API. You can process payments using Stripe::PaymentIntent."
       else
-        {
-          choices: [{
-            message: {content: "Based on the documentation, here's what I found regarding your query."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "Based on the documentation, here's what I found regarding your query."
       end
+
+      {
+        choices: [{
+          message: {
+            role: "assistant",
+            content: answer
+          },
+          finish_reason: "stop"
+        }],
+        usage: {prompt_tokens: 100, completion_tokens: 50}
+      }
     end
 
     def generate_agentic_response(conversation)
@@ -132,6 +119,7 @@ module BlogPostVerification
       {
         choices: [{
           message: {
+            role: "assistant",
             content: nil,
             tool_calls: [{
               id: "call_#{rand(1000..9999)}",
@@ -161,40 +149,27 @@ module BlogPostVerification
 
     def generate_answer_from_docs(query)
       # Generate an answer based on the query
-      case query.downcase
+      answer = case query.downcase
       when /file|upload|s3/
-        {
-          choices: [{
-            message: {content: "For file uploads, Carrierwave is a popular gem. It integrates with Rails and supports multiple storage options including S3."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "For file uploads, Carrierwave is a popular gem. It integrates with Rails and supports multiple storage options including S3."
       when /payment|stripe/
-        {
-          choices: [{
-            message: {content: "The stripe gem provides Ruby bindings for the Stripe API. You can process payments using Stripe::PaymentIntent."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "The stripe gem provides Ruby bindings for the Stripe API. You can process payments using Stripe::PaymentIntent."
       when /background|sidekiq|job/
-        {
-          choices: [{
-            message: {content: "Sidekiq is a simple, efficient background processing library for Ruby. It uses Redis for job queuing."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "Sidekiq is a simple, efficient background processing library for Ruby. It uses Redis for job queuing."
       else
-        {
-          choices: [{
-            message: {content: "I found relevant documentation in our gem collection. Let me know if you need more specific information."},
-            finish_reason: "stop"
-          }],
-          usage: {prompt_tokens: 100, completion_tokens: 50}
-        }
+        "I found relevant documentation in our gem collection. Let me know if you need more specific information."
       end
+
+      {
+        choices: [{
+          message: {
+            role: "assistant",
+            content: answer
+          },
+          finish_reason: "stop"
+        }],
+        usage: {prompt_tokens: 100, completion_tokens: 50}
+      }
     end
   end
 end
