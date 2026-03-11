@@ -27,8 +27,8 @@ namespace :seed do
 
       begin
         Documentation.create_or_find_by!(gem_name: gem_name) do |doc|
-          doc.title = info["name"] || gem_name
-          doc.content = info["description"] || info["summary"] || "Documentation for #{gem_name}"
+          doc.title = info["name"] || gem_name.capitalize
+          doc.content = info["info"] || info["description"] || "Documentation for #{gem_name}"
           doc.code_examples = ""
         end
 
