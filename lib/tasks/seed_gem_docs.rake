@@ -54,7 +54,7 @@ namespace :seed do
     return nil unless response.is_a?(Net::HTTPSuccess)
 
     JSON.parse(response.body)
-  rescue StandardError => e
+  rescue => e
     puts "  ✗ Failed to fetch #{gem_name}: #{e.message}"
     nil
   end

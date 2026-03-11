@@ -8,13 +8,13 @@ class Documentation < ApplicationRecord
   # For Approach 1: Traditional full-text search
   pg_search_scope :search_content,
     against: {
-      title: 'A',
-      content: 'B',
-      code_examples: 'C'
+      title: "A",
+      content: "B",
+      code_examples: "C"
     },
     using: {
-      tsearch: { prefix: true },
-      trigram: { threshold: 0.3 }
+      tsearch: {prefix: true},
+      trigram: {threshold: 0.3}
     }
 
   # For Approaches 2-4: Vector similarity search

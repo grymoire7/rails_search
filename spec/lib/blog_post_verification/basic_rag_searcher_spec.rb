@@ -20,7 +20,7 @@ RSpec.describe BlogPostVerification::BasicRagSearcher, type: :searcher do
 
     it "returns an AI-generated answer" do
       @fake_client.chat_response = {
-        choices: [{ message: { content: "Test answer" }, finish_reason: "stop" }]
+        choices: [{message: {content: "Test answer"}, finish_reason: "stop"}]
       }
 
       results = searcher.search

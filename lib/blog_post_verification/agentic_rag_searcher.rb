@@ -11,7 +11,7 @@ module BlogPostVerification
 
     def search
       initial_prompt = build_initial_prompt
-      @conversation_history << { role: "user", content: initial_prompt }
+      @conversation_history << {role: "user", content: initial_prompt}
 
       MAX_ITERATIONS.times do
         response = call_llm_with_tools

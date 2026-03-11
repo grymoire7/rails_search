@@ -12,7 +12,7 @@ RSpec.describe BlogPostVerification::DocumentationAgent, type: :searcher do
 
       # Set up chat response for immediate answer
       @fake_client.chat_response = {
-        choices: [{ message: { content: "Sidekiq is a background job library." }, finish_reason: "stop" }]
+        choices: [{message: {content: "Sidekiq is a background job library."}, finish_reason: "stop"}]
       }
     end
 
@@ -31,7 +31,7 @@ RSpec.describe BlogPostVerification::DocumentationAgent, type: :searcher do
             content: "Sidekiq handles background jobs.",
             tool_calls: [{
               id: "call_1",
-              function: { name: "search_internal_docs", arguments: { query: "sidekiq" }.to_json }
+              function: {name: "search_internal_docs", arguments: {query: "sidekiq"}.to_json}
             }]
           },
           finish_reason: "stop"

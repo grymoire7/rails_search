@@ -42,34 +42,34 @@ module BlogPostVerification
       when /s3|upload|file/
         {
           choices: [{
-            message: { content: "To upload files to S3, you can use the aws-sdk-s3 gem with the S3Client#put_object method." },
+            message: {content: "To upload files to S3, you can use the aws-sdk-s3 gem with the S3Client#put_object method."},
             finish_reason: "stop"
           }],
-          usage: { prompt_tokens: 100, completion_tokens: 50 }
+          usage: {prompt_tokens: 100, completion_tokens: 50}
         }
       when /background|job|sidekiq|good.job/
         {
           choices: [{
-            message: { content: "For background jobs in Ruby, Sidekiq is a popular choice that uses Redis for job queuing." },
+            message: {content: "For background jobs in Ruby, Sidekiq is a popular choice that uses Redis for job queuing."},
             finish_reason: "stop"
           }],
-          usage: { prompt_tokens: 100, completion_tokens: 50 }
+          usage: {prompt_tokens: 100, completion_tokens: 50}
         }
       when /stripe|payment/
         {
           choices: [{
-            message: { content: "The stripe gem provides Ruby bindings for the Stripe API. You can process payments using Stripe::PaymentIntent." },
+            message: {content: "The stripe gem provides Ruby bindings for the Stripe API. You can process payments using Stripe::PaymentIntent."},
             finish_reason: "stop"
           }],
-          usage: { prompt_tokens: 100, completion_tokens: 50 }
+          usage: {prompt_tokens: 100, completion_tokens: 50}
         }
       else
         {
           choices: [{
-            message: { content: "Based on the documentation, here's what I found regarding your query." },
+            message: {content: "Based on the documentation, here's what I found regarding your query."},
             finish_reason: "stop"
           }],
-          usage: { prompt_tokens: 100, completion_tokens: 50 }
+          usage: {prompt_tokens: 100, completion_tokens: 50}
         }
       end
     end

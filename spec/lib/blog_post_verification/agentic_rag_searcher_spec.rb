@@ -16,7 +16,7 @@ RSpec.describe BlogPostVerification::AgenticRagSearcher, type: :searcher do
         choices: [{
           message: {
             content: nil,
-            tool_calls: [{ id: "call_1", function: { name: "search_docs", arguments: { query: "sidekiq" }.to_json } }]
+            tool_calls: [{id: "call_1", function: {name: "search_docs", arguments: {query: "sidekiq"}.to_json}}]
           },
           finish_reason: "tool_calls"
         }]
@@ -32,7 +32,7 @@ RSpec.describe BlogPostVerification::AgenticRagSearcher, type: :searcher do
     it "returns an AI-generated answer" do
       # Override to return final answer
       @fake_client.chat_response = {
-        choices: [{ message: { content: "Both are background job libraries." }, finish_reason: "stop" }]
+        choices: [{message: {content: "Both are background job libraries."}, finish_reason: "stop"}]
       }
 
       results = searcher.search
@@ -43,7 +43,7 @@ RSpec.describe BlogPostVerification::AgenticRagSearcher, type: :searcher do
     it "tracks iteration count" do
       # Return immediate answer
       @fake_client.chat_response = {
-        choices: [{ message: { content: "Answer here." }, finish_reason: "stop" }]
+        choices: [{message: {content: "Answer here."}, finish_reason: "stop"}]
       }
 
       results = searcher.search
@@ -55,7 +55,7 @@ RSpec.describe BlogPostVerification::AgenticRagSearcher, type: :searcher do
     it "calls OpenAI chat with tools" do
       # Return immediate answer to avoid tool calls
       @fake_client.chat_response = {
-        choices: [{ message: { content: "Answer" }, finish_reason: "stop" }]
+        choices: [{message: {content: "Answer"}, finish_reason: "stop"}]
       }
 
       searcher.search

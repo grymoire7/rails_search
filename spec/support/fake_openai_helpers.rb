@@ -13,4 +13,3 @@ RSpec.configure do |config|
     @fake_client&.reset if defined?(@fake_client)
   end
 end
-

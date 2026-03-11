@@ -19,7 +19,7 @@ RSpec.describe BlogPostVerification::TraditionalSearcher, type: :searcher do
     it "returns an AI-generated summary when results exist" do
       # Set a chat response to simulate successful API call
       @fake_client.chat_response = {
-        choices: [{ message: { content: "Test summary" }, finish_reason: "stop" }]
+        choices: [{message: {content: "Test summary"}, finish_reason: "stop"}]
       }
 
       results = searcher.search
@@ -56,4 +56,3 @@ RSpec.describe BlogPostVerification::TraditionalSearcher, type: :searcher do
     end
   end
 end
-

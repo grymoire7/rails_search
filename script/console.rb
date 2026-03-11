@@ -38,7 +38,7 @@ end
 include ConsoleHelpers
 
 puts "Loaded #{Documentation.count} documentation entries"
-puts "Available gems: #{list_gems.join(', ')}"
+puts "Available gems: #{list_gems.join(", ")}"
 puts "\nTry:"
 puts "  traditional('background jobs')"
 puts "  rag('file upload')"

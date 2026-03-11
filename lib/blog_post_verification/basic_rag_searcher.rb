@@ -22,14 +22,14 @@ module BlogPostVerification
     private
 
     def generate_embedding(text)
-      response = @client.embeddings(
+      @client.embeddings(
         parameters: {
           model: "text-embedding-3-small",
           input: text
         }
       )
 
-      response # Returns array from fake client
+      # Returns array from fake client
     end
 
     def generate_answer(results)
@@ -48,7 +48,7 @@ module BlogPostVerification
       response = @client.chat(
         parameters: {
           model: "gpt-4o-mini",
-          messages: [{ role: "user", content: prompt }],
+          messages: [{role: "user", content: prompt}],
           temperature: 0.3
         }
       )

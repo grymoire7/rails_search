@@ -7,7 +7,7 @@ module BlogPostVerification
     end
 
     def chat(message)
-      @conversation_history << { role: "user", content: message }
+      @conversation_history << {role: "user", content: message}
 
       loop do
         response = call_llm_with_tools
@@ -57,7 +57,7 @@ module BlogPostVerification
             parameters: {
               type: "object",
               properties: {
-                query: { type: "string" }
+                query: {type: "string"}
               },
               required: ["query"]
             }
@@ -92,7 +92,7 @@ module BlogPostVerification
       embedding = generate_embedding(query)
       docs = Documentation.nearest_neighbors(:embedding, embedding, distance: "euclidean").to_a.first(5)
 
-      docs.map { |d| { title: d.title, content: d.content.to_s.truncate(800), source: "internal", id: d.id } }
+      docs.map { |d| {title: d.title, content: d.content.to_s.truncate(800), source: "internal", id: d.id} }
     end
 
     def generate_embedding(text)
