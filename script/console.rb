@@ -4,22 +4,25 @@
 require_relative "../config/environment"
 require "irb"
 
+# Use fake OpenAI client for console testing (no API key required)
+$fake_client = BlogPostVerification::FakeOpenaiClient.new
+
 # Convenience methods for the console
 module ConsoleHelpers
   def traditional(query)
-    BlogPostVerification::TraditionalSearcher.new(query).search
+    BlogPostVerification::TraditionalSearcher.new(query, client: $fake_client).search
   end
 
   def rag(query)
-    BlogPostVerification::BasicRagSearcher.new(query).search
+    BlogPostVerification::BasicRagSearcher.new(query, client: $fake_client).search
   end
 
   def agentic(query)
-    BlogPostVerification::AgenticRagSearcher.new(query).search
+    BlogPostVerification::AgenticRagSearcher.new(query, client: $fake_client).search
   end
 
   def agent(query, session_id: "test-session")
-    BlogPostVerification::DocumentationAgent.new(session_id).chat(query)
+    BlogPostVerification::DocumentationAgent.new(session_id, client: $fake_client).chat(query)
   end
 
   def docs_count
@@ -39,6 +42,7 @@ include ConsoleHelpers
 
 puts "Loaded #{Documentation.count} documentation entries"
 puts "Available gems: #{list_gems.join(", ")}"
+puts "\nUsing fake OpenAI client (no API calls)"
 puts "\nTry:"
 puts "  traditional('background jobs')"
 puts "  rag('file upload')"
