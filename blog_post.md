@@ -92,6 +92,7 @@ class DocumentationSearcher
     PROMPT
     
     client = OpenAI::Client.new
+    client = OpenAI::Client.new
     response = client.chat(
       parameters: {
         model: "gpt-4o-mini",
@@ -99,8 +100,8 @@ class DocumentationSearcher
         temperature: 0.3
       }
     )
-    
-    response.dig("choices", 0, "message", "content")
+
+    response.dig(:choices, 0, :message, :content)
   end
   
   def format_results(results)
@@ -163,29 +164,29 @@ class Documentation < ApplicationRecord
         input: text
       }
     )
-    
-    self.update_column(:embedding, response.dig("data", 0, "embedding"))
+
+    self.update_column(:embedding, response.dig(:data, 0, :embedding))
   end
 end
 
 class RagSearcher
-  def initialize(query)
+  def initialize(query, client: OpenAI::Client.new)
     @query = query
-    @client = OpenAI::Client.new
+    @client = client
   end
-  
+
   def search
     query_embedding = generate_embedding(@query)
     results = Documentation.nearest_neighbors(:embedding, query_embedding, distance: "cosine").limit(5)
-    
+
     {
       results: results,
       answer: generate_answer(results)
     }
   end
-  
+
   private
-  
+
   def generate_embedding(text)
     response = @client.embeddings(
       parameters: {
@@ -193,23 +194,23 @@ class RagSearcher
         input: text
       }
     )
-    
-    response.dig("data", 0, "embedding")
+
+    response.dig(:data, 0, :embedding)
   end
-  
+
   def generate_answer(results)
     context = results.map { |doc| "#{doc.title}\n#{doc.content}" }.join("\n\n---\n\n")
-    
+
     prompt = <<~PROMPT
       Answer the user's question based only on the following documentation:
-      
+
       #{context}
-      
+
       Question: #{@query}
-      
+
       If you cannot answer based on the provided documentation, say so clearly.
     PROMPT
-    
+
     response = @client.chat(
       parameters: {
         model: "gpt-4o-mini",
@@ -217,8 +218,8 @@ class RagSearcher
         temperature: 0.3
       }
     )
-    
-    response.dig("choices", 0, "message", "content")
+
+    response.dig(:choices, 0, :message, :content)
   end
 end
 ```
@@ -259,10 +260,10 @@ rephrase queries, or combine results.
 ```ruby
 class AgenticRagSearcher
   MAX_ITERATIONS = 3
-  
-  def initialize(query)
+
+  def initialize(query, client: OpenAI::Client.new)
     @query = query
-    @client = OpenAI::Client.new
+    @client = client
     @conversation_history = []
     @retrieved_docs = []
   end
@@ -311,13 +312,13 @@ class AgenticRagSearcher
         temperature: 0.3
       }
     )
-    
-    message = response.dig("choices", 0, "message")
+
+    message = response.dig(:choices, 0, :message)
     @conversation_history << message
-    
+
     {
-      finish_reason: response.dig("choices", 0, "finish_reason"),
-      tool_calls: message["tool_calls"]
+      finish_reason: response.dig(:choices, 0, :finish_reason),
+      tool_calls: message[:tool_calls]
     }
   end
   
@@ -362,25 +363,25 @@ class AgenticRagSearcher
   
   def handle_tool_calls(tool_calls)
     results = tool_calls.map do |tool_call|
-      function_name = tool_call.dig("function", "name")
-      arguments = JSON.parse(tool_call.dig("function", "arguments"))
-      
+      function_name = tool_call.dig(:function, :name)
+      arguments = JSON.parse(tool_call.dig(:function, :arguments) || "{}")
+
       result = case function_name
       when "search_docs"
         search_docs(arguments["query"])
       when "get_related"
         get_related_docs(arguments["doc_id"])
       end
-      
+
       @retrieved_docs.concat(result)
-      
+
       {
         role: "tool",
-        tool_call_id: tool_call["id"],
+        tool_call_id: tool_call[:id],
         content: format_docs_for_llm(result)
       }
     end
-    
+
     @conversation_history.concat(results)
   end
   
@@ -404,8 +405,8 @@ class AgenticRagSearcher
         input: text
       }
     )
-    
-    response.dig("data", 0, "embedding")
+
+    response.dig(:data, 0, :embedding)
   end
   
   def format_docs_for_llm(docs)
@@ -458,9 +459,9 @@ external sites, and maintain conversation context across multiple turns.
 
 ```ruby
 class DocumentationAgent
-  def initialize(session_id)
+  def initialize(session_id, client: OpenAI::Client.new)
     @session_id = session_id
-    @client = OpenAI::Client.new
+    @client = client
     @conversation_history = load_conversation_history
   end
   
@@ -488,7 +489,37 @@ class DocumentationAgent
   end
   
   private
-  
+
+  def call_llm_with_tools
+    response = @client.chat(
+      parameters: {
+        model: "gpt-4o",
+        messages: @conversation_history,
+        tools: tool_definitions,
+        temperature: 0.3
+      }
+    )
+
+    message = response.dig(:choices, 0, :message)
+    @conversation_history << message
+
+    {
+      finish_reason: response.dig(:choices, 0, :finish_reason),
+      tool_calls: message[:tool_calls]
+    }
+  end
+
+  def generate_embedding(text)
+    response = @client.embeddings(
+      parameters: {
+        model: "text-embedding-3-small",
+        input: text
+      }
+    )
+
+    response.dig(:data, 0, :embedding)
+  end
+
   def tool_definitions
     [
       {
@@ -538,9 +569,9 @@ class DocumentationAgent
   
   def handle_tool_calls(tool_calls)
     results = tool_calls.map do |tool_call|
-      function_name = tool_call.dig("function", "name")
-      arguments = JSON.parse(tool_call.dig("function", "arguments"))
-      
+      function_name = tool_call.dig(:function, :name)
+      arguments = JSON.parse(tool_call.dig(:function, :arguments) || "{}")
+
       result = case function_name
       when "search_internal_docs"
         search_internal_docs(arguments["query"])
@@ -549,22 +580,22 @@ class DocumentationAgent
       when "search_github"
         search_github(arguments["query"])
       end
-      
+
       {
         role: "tool",
-        tool_call_id: tool_call["id"],
+        tool_call_id: tool_call[:id],
         content: result.to_json
       }
     end
-    
+
     @conversation_history.concat(results)
   end
   
   def search_internal_docs(query)
     embedding = generate_embedding(query)
     docs = Documentation.nearest_neighbors(:embedding, embedding, distance: "cosine").limit(5)
-    
-    docs.map { |d| { title: d.title, content: d.content.truncate(800), source: "internal" } }
+
+    docs.map { |d| { title: d.title, content: d.content.truncate(800), source: "internal", id: d.id } }
   end
   
   def fetch_external_url(url)
@@ -612,9 +643,9 @@ class DocumentationAgent
   def extract_sources
     @conversation_history
       .select { |msg| msg[:role] == "tool" }
-      .flat_map { |msg| JSON.parse(msg[:content]) }
+      .flat_map { |msg| JSON.parse(msg[:content] || "[]") }
       .select { |item| item.is_a?(Hash) && item["source"] }
-      .uniq { |item| item["url"] || item["title"] }
+      .uniq { |item| item["id"] || item["url"] || item["title"] }
   end
 end
 ```
