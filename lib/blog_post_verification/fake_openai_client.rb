@@ -107,14 +107,35 @@ module BlogPostVerification
         generate_answer_from_docs(last_user_msg)
       else
         # Make a tool call to search docs
-        generate_tool_call(last_user_msg, conversation)
+        # We need to pass tools for detection - but we don't have them here directly
+        # Use a heuristic: if conversation mentions "related", use AgenticRagSearcher tools
+        tools_mentioned = conversation.any? { |m| m[:content].to_s.include?("get_related") }
+        tool_name = tools_mentioned ? "search_docs" : "search_internal_docs"
+
+        {
+          choices: [{
+            message: {
+              role: "assistant",
+              content: nil,
+              tool_calls: [{
+                id: "call_#{rand(1000..9999)}",
+                type: "function",
+                function: {
+                  name: tool_name,
+                  arguments: {query: last_user_msg.split.first}.to_json
+                }
+              }]
+            },
+            finish_reason: "tool_calls"
+          }],
+          usage: {prompt_tokens: 100, completion_tokens: 50}
+        }
       end
     end
 
-    def generate_tool_call(query, conversation)
+    def generate_tool_call(query, conversation, tools = nil)
       # Determine which tool to call based on available tools
-      # Check if search_docs or search_internal_docs is available
-      tool_name = determine_tool_name(conversation)
+      tool_name = determine_tool_name(tools, conversation)
 
       {
         choices: [{
@@ -136,15 +157,42 @@ module BlogPostVerification
       }
     end
 
-    def determine_tool_name(conversation)
-      # Check what tools are available in the conversation
-      # The tools are passed in the initial system message
-      system_msg = conversation.find { |m| m[:role] == "user" || m[:content].to_s.include?("tools") }
-      if system_msg && system_msg[:content].to_s.include?("search_internal_docs")
-        "search_internal_docs"
-      else
-        "search_docs"
+    def generate_tool_call_with_tool_name(query, tool_name)
+      {
+        choices: [{
+          message: {
+            role: "assistant",
+            content: nil,
+            tool_calls: [{
+              id: "call_#{rand(1000..9999)}",
+              type: "function",
+              function: {
+                name: tool_name,
+                arguments: {query: query}.to_json # Use full query as string
+              }
+            }]
+          },
+          finish_reason: "tool_calls"
+        }],
+        usage: {prompt_tokens: 100, completion_tokens: 50}
+      }
+    end
+
+    def determine_tool_name(tools, conversation = nil)
+      # If tools is an array, check what's available
+      if tools.is_a?(Array)
+        search_internal = tools.find { |t| t.dig(:function, :name) == "search_internal_docs" }
+        return "search_internal_docs" if search_internal
       end
+
+      # Fallback: check conversation for hints
+      if conversation
+        has_get_related = conversation.any? { |m| m[:content].to_s.include?("get_related") }
+        return "search_docs" if has_get_related
+      end
+
+      # Default for DocumentationAgent
+      "search_internal_docs"
     end
 
     def generate_answer_from_docs(query)
@@ -173,3 +221,4 @@ module BlogPostVerification
     end
   end
 end
+

@@ -33,3 +33,6 @@
 # Git worktrees
 .worktrees/
 
+# Log files
+/log/
+
