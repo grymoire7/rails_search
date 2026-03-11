@@ -27,8 +27,8 @@ namespace :seed do
 
       begin
         Documentation.create_or_find_by!(gem_name: gem_name) do |doc|
-          doc.title = info["name"] || gem_name.capitalize
-          doc.content = info["info"] || info["description"] || "Documentation for #{gem_name}"
+          doc.title = gem_name.capitalize
+          doc.content = info["info"] || "Documentation for #{gem_name}"
           doc.code_examples = ""
         end
 
@@ -45,6 +45,26 @@ namespace :seed do
   task clear_docs: :environment do
     Documentation.delete_all
     puts "Cleared all documentation."
+  end
+
+  desc "Generate mock embeddings for all documentation"
+  task generate_embeddings: :environment do
+    require_relative "../../lib/blog_post_verification/fake_openai_client"
+
+    fake_client = BlogPostVerification::FakeOpenaiClient.new
+    count = 0
+
+    Documentation.where(embedding: nil).find_each do |doc|
+      # Generate a consistent mock embedding based on gem name
+      # Use the gem name as a seed for reproducible embeddings
+      seed = doc.gem_name.hash.abs
+      rng = Random.new(seed)
+      doc.embedding = Array.new(1536) { rng.rand(-0.1..0.1) }
+      doc.save!
+      count += 1
+    end
+
+    puts "Generated mock embeddings for #{count} documentation entries."
   end
 
   def fetch_gem_info(gem_name)
