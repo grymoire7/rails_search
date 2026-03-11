@@ -1,0 +1,2 @@
+module BlogPostVerification
+end
