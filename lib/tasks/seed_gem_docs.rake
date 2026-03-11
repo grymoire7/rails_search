@@ -49,14 +49,11 @@ namespace :seed do
 
   desc "Generate mock embeddings for all documentation"
   task generate_embeddings: :environment do
-    require_relative "../../lib/blog_post_verification/fake_openai_client"
-
-    fake_client = BlogPostVerification::FakeOpenaiClient.new
     count = 0
 
     Documentation.where(embedding: nil).find_each do |doc|
-      # Generate a consistent mock embedding based on gem name
-      # Use the gem name as a seed for reproducible embeddings
+      # Generate consistent mock embedding based on gem name
+      # Uses same seeding logic as FakeOpenaiClient
       seed = doc.gem_name.hash.abs
       rng = Random.new(seed)
       doc.embedding = Array.new(1536) { rng.rand(-0.1..0.1) }

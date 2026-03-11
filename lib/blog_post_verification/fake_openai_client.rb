@@ -8,7 +8,7 @@ module BlogPostVerification
     end
 
     def embeddings(parameters: {})
-      @embeddings_response || default_embedding_vector
+      @embeddings_response || generate_embedding_for_input(parameters)
     end
 
     def chat(parameters: {})
@@ -26,7 +26,30 @@ module BlogPostVerification
 
     def default_embedding_vector
       # Returns a realistic 1536-dimensional vector
-      Array.new(1536) { rand(-0.1..0.1) }
+      # Use a consistent seed based on the input
+      generate_seeded_random_vector("")
+    end
+
+    def generate_embedding_for_input(parameters)
+      # Extract input text and generate consistent embedding
+      input = extract_input(parameters)
+
+      # For semantic similarity, use keywords from the input to seed
+      # Similar inputs should get similar embeddings
+      keyword = input.downcase.split.first # Use first word as the key
+      generate_seeded_random_vector(keyword)
+    end
+
+    def extract_input(parameters)
+      # Extract the input text from embeddings parameters
+      parameters[:input] || parameters.dig(:parameters, :input) || ""
+    end
+
+    def generate_seeded_random_vector(seed_string)
+      # Generate a consistent 1536-dimensional vector based on the seed string
+      seed = seed_string.hash.abs
+      rng = Random.new(seed)
+      Array.new(1536) { rng.rand(-0.1..0.1) }
     end
 
     def extract_prompt(parameters)
