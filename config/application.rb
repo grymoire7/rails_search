@@ -14,5 +14,8 @@ module BlogPostVerification
 
     # Enable caching for DocumentationAgent session storage
     config.cache_store = :memory_store
+
+    # Autoload lib directory for BlogPostVerification namespace
+    config.autoload_paths += %W[#{config.root}/lib]
   end
 end
